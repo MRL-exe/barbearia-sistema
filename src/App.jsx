@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import {
-  Sparkles, Clock, User, Check, X, MessageCircle, Lock,
+   Clock, User, Check, X, MessageCircle, Lock,
   Plus, Wallet, Users, Ban, CheckCircle2,
 } from 'lucide-react'
 
@@ -150,7 +150,7 @@ function Client({ bookings, onBook }) {
         <div className="rounded-2xl border border-rose-300/40 bg-gradient-to-b from-zinc-900 to-zinc-950 p-5">
           <div className="flex items-center justify-between pb-4 border-b border-dashed border-zinc-700">
             <div className="flex items-center gap-2 font-bold text-rose-300">
-              <Sparkles size={20} />
+              <✨ size={20} />
               Studio Belle
             </div>
             <span className="text-xs text-stone-400">#{code}</span>
@@ -190,7 +190,7 @@ function Client({ bookings, onBook }) {
       <div className="mb-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <div className="grid place-items-center w-12 h-12 rounded-xl bg-gradient-to-br from-rose-300 to-amber-200 text-black">
-            <Sparkles size={26} />
+            <✨size={26} />
           </div>
           <div>
             <h1 className="text-xl font-bold leading-tight">Studio Belle</h1>
