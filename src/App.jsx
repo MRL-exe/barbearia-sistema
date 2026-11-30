@@ -191,7 +191,7 @@ function Client({ bookings, onBook }) {
       <div className="mb-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <div className="grid place-items-center w-12 h-12 rounded-xl bg-gradient-to-br from-rose-300 to-amber-200 text-black">
-            <✨size={26} />
+           ✨
           </div>
           <div>
             <h1 className="text-xl font-bold leading-tight">Studio Belle</h1>
