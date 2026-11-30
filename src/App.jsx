@@ -1,21 +1,22 @@
 import { useState, useEffect, useMemo } from 'react'
 import {
-  Scissors, Clock, User, Check, X, MessageCircle, Lock,
+  Sparkles, Clock, User, Check, X, MessageCircle, Lock,
   Plus, Wallet, Users, Ban, CheckCircle2,
 } from 'lucide-react'
 
 /* ---------- Dados e utilitários ---------- */
-const SHOP_PHONE = '5571999999999' // troque pelo WhatsApp da barbearia (DDI + DDD + número)
-const KEY = 'barbearia-modelo:v1'
+const SHOP_PHONE = '5571999999999' // troque pelo WhatsApp do estúdio (DDI + DDD + número)
+const KEY = 'studio-belle:v1'
 
 const SERVICES = [
-  { id: 's1', name: 'Corte Degradê', price: 35, min: 40 },
-  { id: 's2', name: 'Barba Completa', price: 25, min: 30 },
-  { id: 's3', name: 'Combo Corte + Barba', price: 55, min: 70 },
+  { id: 's1', name: 'Alongamento em Gel', price: 120, min: 120 },
+  { id: 's2', name: 'Extensão de Cílios Volume Brasileiro', price: 130, min: 90 },
+  { id: 's3', name: 'Design de Sobrancelhas com Henna', price: 45, min: 45 },
+  { id: 's4', name: 'Manutenção de Unhas', price: 80, min: 60 },
 ]
-const BARBERS = [
-  { id: 'b1', name: 'João' },
-  { id: 'b2', name: 'Carlos' },
+const PROS = [
+  { id: 'b1', name: 'Ana Clara' },
+  { id: 'b2', name: 'Beatriz' },
 ]
 const TIMES = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
 
@@ -29,7 +30,7 @@ const addDays = (n) => {
 const longDate = (s) =>
   new Date(s + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })
 const svc = (id) => SERVICES.find((s) => s.id === id)
-const bar = (id) => BARBERS.find((b) => b.id === id)
+const pro = (id) => PROS.find((p) => p.id === id)
 const fmtPhone = (v) => {
   const d = v.replace(/\D/g, '').slice(0, 11)
   return d.length > 6
@@ -46,12 +47,12 @@ function seed() {
     id, date, time, barber, service, name, phone, status,
   })
   return [
-    b('d1', t, '09:00', 'b1', 's1', 'Marcos Silva', '(71) 98811-2233', 'concluido'),
-    b('d2', t, '10:00', 'b2', 's3', 'Rafael Costa', '(71) 99122-4455'),
-    b('d3', t, '14:00', 'b1', 's2', 'Lucas Pereira', '(71) 98733-1020'),
-    b('d4', t, '15:00', 'b2', 's1', 'André Souza', '(71) 99645-7788'),
-    b('d5', m, '09:00', 'b1', 's3', 'Pedro Alves', '(71) 98800-1122'),
-    b('d6', m, '11:00', 'b2', 's2', 'Thiago Lima', '(71) 99900-3344'),
+    b('d1', t, '09:00', 'b1', 's4', 'Camila Rocha', '(71) 98811-2233', 'concluido'),
+    b('d2', t, '10:00', 'b2', 's2', 'Fernanda Lima', '(71) 99122-4455'),
+    b('d3', t, '14:00', 'b1', 's1', 'Juliana Prado', '(71) 98733-1020'),
+    b('d4', t, '15:00', 'b2', 's3', 'Larissa Gomes', '(71) 99645-7788'),
+    b('d5', m, '09:00', 'b1', 's2', 'Patrícia Alves', '(71) 98800-1122'),
+    b('d6', m, '11:00', 'b2', 's4', 'Renata Dias', '(71) 99900-3344'),
   ]
 }
 
@@ -81,7 +82,7 @@ function Section({ n, title, children }) {
   return (
     <section className="mb-6">
       <h2 className="flex items-center gap-3 mb-3 text-lg font-semibold">
-        <span className="grid place-items-center w-7 h-7 rounded-full bg-amber-500 text-black text-sm font-bold">
+        <span className="grid place-items-center w-7 h-7 rounded-full bg-gradient-to-br from-rose-300 to-amber-200 text-black text-sm font-bold">
           {n}
         </span>
         {title}
@@ -122,19 +123,19 @@ function Client({ bookings, onBook }) {
 
   if (receipt) {
     const s = svc(receipt.service)
-    const b = bar(receipt.barber)
+    const p = pro(receipt.barber)
     const code = receipt.id.slice(-5).toUpperCase()
     const msg =
-      '*Comprovante de Agendamento*\nBarbearia Modelo ✂️\n\nCliente: ' + receipt.name +
-      '\nServiço: ' + s.name + ' (R$ ' + s.price + ')' +
-      '\nProfissional: ' + b.name +
+      '*Comprovante de Agendamento*\nStudio Belle 💅\n\nCliente: ' + receipt.name +
+      '\nProcedimento: ' + s.name + ' (R$ ' + s.price + ')' +
+      '\nProfissional: ' + p.name +
       '\nData: ' + longDate(receipt.date) +
       '\nHorário: ' + receipt.time +
       '\nCódigo: #' + code
     const rows = [
       ['Cliente', receipt.name],
-      ['Serviço', s.name],
-      ['Profissional', b.name],
+      ['Procedimento', s.name],
+      ['Profissional', p.name],
       ['Data', longDate(receipt.date)],
       ['Horário', receipt.time],
       ['Duração estimada', s.min + ' min'],
@@ -142,27 +143,27 @@ function Client({ bookings, onBook }) {
     return (
       <div className="px-4 pt-6 pb-10">
         <div className="text-center mb-5">
-          <CheckCircle2 className="mx-auto text-amber-500" size={56} />
+          <CheckCircle2 className="mx-auto text-rose-300" size={56} />
           <h2 className="mt-3 text-2xl font-bold">Agendamento confirmado!</h2>
-          <p className="text-stone-400 text-sm mt-1">Apresente este comprovante na barbearia.</p>
+          <p className="text-stone-400 text-sm mt-1">Apresente este comprovante no estúdio.</p>
         </div>
-        <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-b from-zinc-900 to-zinc-950 p-5">
+        <div className="rounded-2xl border border-rose-300/40 bg-gradient-to-b from-zinc-900 to-zinc-950 p-5">
           <div className="flex items-center justify-between pb-4 border-b border-dashed border-zinc-700">
-            <div className="flex items-center gap-2 font-bold text-amber-500">
-              <Scissors size={20} />
-              Barbearia Modelo
+            <div className="flex items-center gap-2 font-bold text-rose-300">
+              <Sparkles size={20} />
+              Studio Belle
             </div>
             <span className="text-xs text-stone-400">#{code}</span>
           </div>
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-2.5 text-sm">
-              <span className="text-stone-400">{k}</span>
+              <span className="text-stone-400 shrink-0">{k}</span>
               <span className="font-medium text-right capitalize">{v}</span>
             </div>
           ))}
           <div className="flex justify-between items-center pt-4 mt-1 border-t border-dashed border-zinc-700">
             <span className="text-stone-400">Total</span>
-            <span className="text-2xl font-bold text-amber-500">R$ {s.price}</span>
+            <span className="text-2xl font-bold text-amber-200">R$ {s.price}</span>
           </div>
         </div>
         <a
@@ -188,11 +189,11 @@ function Client({ bookings, onBook }) {
     <div className="px-4 pt-5 pb-32">
       <div className="mb-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <div className="grid place-items-center w-12 h-12 rounded-xl bg-amber-500 text-black">
-            <Scissors size={26} />
+          <div className="grid place-items-center w-12 h-12 rounded-xl bg-gradient-to-br from-rose-300 to-amber-200 text-black">
+            <Sparkles size={26} />
           </div>
           <div>
-            <h1 className="text-xl font-bold leading-tight">Barbearia Modelo</h1>
+            <h1 className="text-xl font-bold leading-tight">Studio Belle</h1>
             <p className="text-xs text-stone-400">Agende em poucos toques</p>
           </div>
         </div>
@@ -202,52 +203,52 @@ function Client({ bookings, onBook }) {
         </span>
       </div>
 
-      <Section n="1" title="Escolha o serviço">
+      <Section n="1" title="Escolha o procedimento">
         <div className="space-y-2.5">
           {SERVICES.map((s) => (
             <button
               key={s.id}
               onClick={() => setService(s.id)}
               className={
-                'w-full min-h-[64px] flex items-center justify-between rounded-xl border px-4 py-3 text-left transition ' +
+                'w-full min-h-[64px] flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition ' +
                 (service === s.id
-                  ? 'border-amber-500 bg-amber-500/10'
+                  ? 'border-rose-400 bg-rose-400/10'
                   : 'border-zinc-800 bg-zinc-900 active:bg-zinc-800')
               }
             >
-              <div>
+              <div className="min-w-0">
                 <div className="font-semibold">{s.name}</div>
                 <div className="flex items-center gap-1 text-xs text-stone-400 mt-0.5">
                   <Clock size={13} />
                   {s.min} min
                 </div>
               </div>
-              <div className="text-lg font-bold text-amber-500">R$ {s.price}</div>
+              <div className="text-lg font-bold text-amber-200 shrink-0">R$ {s.price}</div>
             </button>
           ))}
         </div>
       </Section>
 
-      <Section n="2" title="Escolha o profissional">
+      <Section n="2" title="Escolha a profissional">
         <div className="grid grid-cols-2 gap-3">
-          {BARBERS.map((b) => (
+          {PROS.map((p) => (
             <button
-              key={b.id}
+              key={p.id}
               onClick={() => {
-                setBarber(b.id)
+                setBarber(p.id)
                 setTime(null)
               }}
               className={
                 'flex flex-col items-center gap-2 rounded-xl border py-4 transition ' +
-                (barber === b.id
-                  ? 'border-amber-500 bg-amber-500/10'
+                (barber === p.id
+                  ? 'border-rose-400 bg-rose-400/10'
                   : 'border-zinc-800 bg-zinc-900 active:bg-zinc-800')
               }
             >
-              <div className="grid place-items-center w-16 h-16 rounded-full bg-zinc-800 border-2 border-zinc-700 text-stone-400">
+              <div className="grid place-items-center w-16 h-16 rounded-full bg-zinc-800 border-2 border-zinc-700 text-rose-200">
                 <User size={32} />
               </div>
-              <span className="font-semibold">{b.name}</span>
+              <span className="font-semibold">{p.name}</span>
             </button>
           ))}
         </div>
@@ -268,7 +269,7 @@ function Client({ bookings, onBook }) {
                 className={
                   'shrink-0 w-16 h-20 rounded-xl border flex flex-col items-center justify-center transition ' +
                   (sel
-                    ? 'border-amber-500 bg-amber-500 text-black'
+                    ? 'border-rose-300 bg-rose-300 text-black'
                     : 'border-zinc-800 bg-zinc-900 active:bg-zinc-800')
                 }
               >
@@ -285,7 +286,7 @@ function Client({ bookings, onBook }) {
         </div>
         {!barber && (
           <p className="mt-3 text-sm text-stone-400">
-            Escolha um profissional para ver os horários disponíveis.
+            Escolha uma profissional para ver os horários disponíveis.
           </p>
         )}
         <div className="grid grid-cols-3 gap-2.5 mt-3">
@@ -302,7 +303,7 @@ function Client({ bookings, onBook }) {
                   (tk
                     ? 'border-zinc-900 bg-zinc-900/60 text-zinc-600 line-through'
                     : sel
-                    ? 'border-amber-500 bg-amber-500 text-black'
+                    ? 'border-rose-300 bg-rose-300 text-black'
                     : 'border-zinc-700 bg-zinc-900 active:bg-zinc-800 disabled:opacity-40')
                 }
               >
@@ -320,7 +321,7 @@ function Client({ bookings, onBook }) {
           onChange={(e) => setName(e.target.value)}
           placeholder="Seu nome"
           autoComplete="name"
-          className="w-full h-14 rounded-xl bg-zinc-900 border border-zinc-800 px-4 text-base outline-none focus:border-amber-500 mb-3"
+          className="w-full h-14 rounded-xl bg-zinc-900 border border-zinc-800 px-4 text-base outline-none focus:border-rose-400 mb-3"
         />
         <input
           value={phone}
@@ -328,7 +329,7 @@ function Client({ bookings, onBook }) {
           placeholder="WhatsApp (71) 99999-9999"
           inputMode="tel"
           autoComplete="tel"
-          className="w-full h-14 rounded-xl bg-zinc-900 border border-zinc-800 px-4 text-base outline-none focus:border-amber-500"
+          className="w-full h-14 rounded-xl bg-zinc-900 border border-zinc-800 px-4 text-base outline-none focus:border-rose-400"
         />
       </Section>
 
@@ -340,7 +341,7 @@ function Client({ bookings, onBook }) {
           <button
             onClick={confirm}
             disabled={!ok}
-            className="w-full h-14 rounded-xl bg-amber-500 text-black font-bold text-base disabled:bg-zinc-800 disabled:text-zinc-500 active:bg-amber-600 flex items-center justify-center gap-2"
+            className="w-full h-14 rounded-xl bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200 text-black font-bold text-base disabled:bg-none disabled:bg-zinc-800 disabled:text-zinc-500 active:opacity-90 flex items-center justify-center gap-2"
           >
             <Check size={20} />
             Confirmar Agendamento{service ? ' · R$ ' + svc(service).price : ''}
@@ -354,7 +355,7 @@ function Client({ bookings, onBook }) {
 function Panel({ bookings, setBookings, onReset }) {
   const today = iso(addDays(0))
   const [sheet, setSheet] = useState(false)
-  const [bBarber, setBBarber] = useState('b1')
+  const [bPro, setBPro] = useState('b1')
   const [bTime, setBTime] = useState('')
   const [bLabel, setBLabel] = useState('Almoço')
 
@@ -364,7 +365,7 @@ function Panel({ bookings, setBookings, onReset }) {
   const clients = list.filter((b) => b.service)
   const total = clients.reduce((s, b) => s + svc(b.service).price, 0)
   const free = TIMES.filter(
-    (t) => !bookings.some((b) => b.date === today && b.time === t && b.barber === bBarber && b.status !== 'cancelado')
+    (t) => !bookings.some((b) => b.date === today && b.time === t && b.barber === bPro && b.status !== 'cancelado')
   )
   const setStatus = (id, status) =>
     setBookings((bs) => bs.map((b) => (b.id === id ? { ...b, status } : b)))
@@ -374,7 +375,7 @@ function Panel({ bookings, setBookings, onReset }) {
     setBookings((bs) => [
       ...bs,
       {
-        id: 'k' + Date.now(), date: today, time: t, barber: bBarber,
+        id: 'k' + Date.now(), date: today, time: t, barber: bPro,
         service: null, name: bLabel.trim() || 'Bloqueio', phone: '', status: 'bloqueio',
       },
     ])
@@ -384,19 +385,19 @@ function Panel({ bookings, setBookings, onReset }) {
 
   return (
     <div className="px-4 pt-5 pb-28">
-      <h1 className="text-xl font-bold">Painel do Barbeiro</h1>
+      <h1 className="text-xl font-bold">Painel do Estúdio</h1>
       <p className="text-sm text-stone-400 capitalize mb-5">{longDate(today)}</p>
 
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <Wallet className="text-amber-500 mb-2" size={22} />
-          <div className="text-2xl font-bold text-amber-500">R$ {total}</div>
+        <div className="rounded-xl border border-rose-300/40 bg-rose-400/10 p-4">
+          <Wallet className="text-rose-300 mb-2" size={22} />
+          <div className="text-2xl font-bold text-amber-200">R$ {total}</div>
           <div className="text-xs text-stone-400">Faturamento previsto</div>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
           <Users className="text-stone-300 mb-2" size={22} />
           <div className="text-2xl font-bold">{clients.length}</div>
-          <div className="text-xs text-stone-400">Clientes agendados</div>
+          <div className="text-xs text-stone-400">Clientes agendadas</div>
         </div>
       </div>
 
@@ -425,7 +426,7 @@ function Panel({ bookings, setBookings, onReset }) {
                 <div
                   className={
                     'px-3 py-2 rounded-lg font-bold text-lg ' +
-                    (blk ? 'bg-zinc-800 text-stone-400' : 'bg-amber-500 text-black')
+                    (blk ? 'bg-zinc-800 text-stone-400' : 'bg-rose-300 text-black')
                   }
                 >
                   {b.time}
@@ -439,7 +440,7 @@ function Panel({ bookings, setBookings, onReset }) {
                     {s ? s.name + ' · R$ ' + s.price : 'Horário bloqueado'}
                   </div>
                   <div className="text-xs text-stone-500 mt-0.5">
-                    Com {bar(b.barber).name}
+                    Com {pro(b.barber).name}
                     {done && <span className="ml-2 text-emerald-400 font-medium">Concluído</span>}
                   </div>
                 </div>
@@ -494,7 +495,7 @@ function Panel({ bookings, setBookings, onReset }) {
         <div className="max-w-md mx-auto">
           <button
             onClick={() => setSheet(true)}
-            className="w-full h-14 rounded-xl bg-amber-500 text-black font-bold flex items-center justify-center gap-2 active:bg-amber-600"
+            className="w-full h-14 rounded-xl bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200 text-black font-bold flex items-center justify-center gap-2 active:opacity-90"
           >
             <Plus size={20} />
             Bloquear horário
@@ -517,25 +518,25 @@ function Panel({ bookings, setBookings, onReset }) {
             </div>
             <label className="text-xs text-stone-400">Profissional</label>
             <div className="grid grid-cols-2 gap-2 mt-1 mb-4">
-              {BARBERS.map((b) => (
+              {PROS.map((p) => (
                 <button
-                  key={b.id}
+                  key={p.id}
                   onClick={() => {
-                    setBBarber(b.id)
+                    setBPro(p.id)
                     setBTime('')
                   }}
                   className={
                     'h-12 rounded-lg border font-medium ' +
-                    (bBarber === b.id ? 'border-amber-500 bg-amber-500/10' : 'border-zinc-700')
+                    (bPro === p.id ? 'border-rose-400 bg-rose-400/10' : 'border-zinc-700')
                   }
                 >
-                  {b.name}
+                  {p.name}
                 </button>
               ))}
             </div>
             <label className="text-xs text-stone-400">Horário</label>
             {free.length === 0 ? (
-              <p className="text-sm text-stone-400 mt-1 mb-4">Sem horários livres para este profissional.</p>
+              <p className="text-sm text-stone-400 mt-1 mb-4">Sem horários livres para esta profissional.</p>
             ) : (
               <div className="grid grid-cols-3 gap-2 mt-1 mb-4">
                 {free.map((t) => (
@@ -545,7 +546,7 @@ function Panel({ bookings, setBookings, onReset }) {
                     className={
                       'h-12 rounded-lg border font-semibold ' +
                       ((bTime || free[0]) === t
-                        ? 'border-amber-500 bg-amber-500 text-black'
+                        ? 'border-rose-300 bg-rose-300 text-black'
                         : 'border-zinc-700')
                     }
                   >
@@ -558,12 +559,12 @@ function Panel({ bookings, setBookings, onReset }) {
             <input
               value={bLabel}
               onChange={(e) => setBLabel(e.target.value)}
-              className="w-full h-12 mt-1 mb-5 rounded-lg bg-zinc-950 border border-zinc-700 px-4 outline-none focus:border-amber-500"
+              className="w-full h-12 mt-1 mb-5 rounded-lg bg-zinc-950 border border-zinc-700 px-4 outline-none focus:border-rose-400"
             />
             <button
               onClick={addBlock}
               disabled={!free.length}
-              className="w-full h-14 rounded-xl bg-amber-500 text-black font-bold disabled:bg-zinc-800 disabled:text-zinc-500"
+              className="w-full h-14 rounded-xl bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200 text-black font-bold disabled:bg-none disabled:bg-zinc-800 disabled:text-zinc-500"
             >
               Confirmar bloqueio
             </button>
@@ -582,8 +583,8 @@ export default function App() {
   }, [bookings])
 
   const tabs = [
-    ['client', 'Visão do Cliente'],
-    ['panel', 'Painel do Barbeiro'],
+    ['client', 'Visão da Cliente'],
+    ['panel', 'Painel do Estúdio'],
   ]
 
   return (
@@ -599,7 +600,7 @@ export default function App() {
               onClick={() => setView(k)}
               className={
                 'px-3 h-8 rounded-full font-medium ' +
-                (view === k ? 'bg-amber-500 text-black' : 'text-stone-400')
+                (view === k ? 'bg-rose-300 text-black' : 'text-stone-400')
               }
             >
               {l}
@@ -611,6 +612,10 @@ export default function App() {
         <Client bookings={bookings} onBook={(b) => setBookings((bs) => [...bs, b])} />
       ) : (
         <Panel bookings={bookings} setBookings={setBookings} onReset={() => setBookings(seed())} />
+      )}
+    </div>
+  )
+}
       )}
     </div>
   )
