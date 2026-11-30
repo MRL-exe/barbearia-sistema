@@ -613,10 +613,11 @@ export default function App() {
         <Client bookings={bookings} onBook={(b) => setBookings((bs) => [...bs, b])} />
       ) : (
         <Panel bookings={bookings} setBookings={setBookings} onReset={() => setBookings(seed())} />
-      )}
-    </div>
-  )
-}
+           )
+    }
+  </div>
+)
+
       )}
     </div>
   )
